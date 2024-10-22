@@ -210,8 +210,15 @@ class Basics:#(s)
                 int: The count of all letters ignoring those specified 
         """
         #Your code here
-        letters_to_ignore = set(letter.lower() for letter in letters)
-        return sum(1 fo char in file_string if char.isalpha() and char.lower() not in letters_to_ignore)
+        letters_to_ignore = set([letter.lower() for letter in letters])
+        file_string = file_string.lower()
+
+        count = 0 
+        for char in file_string:
+            if char.isalpha() and char not in letters_to_ignore:
+                count += 1
+
+        return count
         pass#(s)
 
     #(Task 3.4)
