@@ -1,6 +1,34 @@
-from tkinter import Tk, Canvas, PhotoImage
+from tkinter import Tk, Canvas, PhotoImage, Button
 from random import randint, random
 
+def startGame():
+    canvas.pack()
+    startScreen.destroy()
+    initializeGame()
+    
+
+def initializeGame():
+    global rocket, score_text, level_text, keys_pressed, time, gameRunning, levelTimer, level, obstacleSpeed 
+    rocket = canvas.create_image(200, 550, image=rocketImg, anchor="center")
+    
+    #initialise game variable
+    keys_pressed = set()
+    time = 0
+    score_text = canvas.create_text(200, 250, text=f"Timer: {time}s", fill="white", font=("Arial", 20))
+    gameRunning = True
+    levelTimer =1000
+    level = 0
+    level_text = canvas.create_text(50, 20, text=f"Level: {level}", fill="white", font=("Arial", 20) )
+    obstacleSpeed = 10  
+
+    window.bind("<KeyPress>", key_press)
+    window.bind("<KeyRelease>", key_release)
+
+    spawnObstacle()
+    checkCollision()
+    updateScore()
+    updateLevel()
+    move_rocket()
 
 def move_rocket():
     x1, y1, x2, y2 = canvas.bbox(rocket)
@@ -35,7 +63,7 @@ def createObstacle():
     startPosition = randint(0, 350)
     obstacleList = [asteroid1, asteroid2, alien]
     randObstacle = randint(0,2)
-    obstacle = canvas.create_image(startPosition, 0, image=obstacleList[randObstacle], ancho="nw")
+    obstacle = canvas.create_image(startPosition, 0, image=obstacleList[randObstacle], anchor="nw")
     moveObstacle(obstacle)
 
 def moveObstacle(obstacle):
@@ -51,7 +79,7 @@ def checkCollision():
     x1, y1, x2, y2 = canvas.bbox(rocket)
     overlapping = canvas.find_overlapping(x1, y1, x2, y2)
     for item in overlapping:
-        if item != rocket:
+        if item != rocket and "background" not in canvas.gettags(item):
             canvas.create_text(200, 300, text="Game Over", fill="red", font=("Arial", 60))
             gameRunning = False
             return 
@@ -74,7 +102,7 @@ def updateLevel():
         canvas.itemconfig(level_text, text=f"Level: {level}")
         if level == 2:
             obstacleSpeed = 15
-            levelTimer = 800
+            levelTimer = 750
         elif level == 3:
             obstacleSpeed = 20
             levelTimer = 600
@@ -98,38 +126,26 @@ def displayScore():
     canvas.itemconfig(score_text, text=f"")
 
 window = Tk()
-window.title=("Dodge Dash")
+window.title("Rocket Rush")
 
+#main game canvas
 canvas = Canvas(window, width=400, height=600, bg="black")
-canvas.pack()
+backgroundImg = PhotoImage(file="spaceBackground.png")  
+canvas.create_image(0, 0, image=backgroundImg, anchor="nw", tags=("background",))
+
+#start screen canvas
+startScreen = Canvas(window, width=400, height=600, bg="black")
+startScreen.pack()
+startScreen.create_text(200, 250, text="Rocket Rush", fill="white", font=("Arial", 40))
+startButton = Button(window, text="Start", font=("Arial",20), command=startGame)
+startButton.place(x=150, y=300)
+startScreen.create_window(200, 350, window=startButton)
 
 #images
 asteroid1= PhotoImage(file="asteroid1.png")
 asteroid2 = PhotoImage(file="asteroid2.png")
 alien = PhotoImage(file="alien.png")
 rocketImg = PhotoImage(file="rocket.png")
-rocket = canvas.create_image(200, 550, image=rocketImg, anchor="center") 
 
-#initialise
-time = 0
-score_text = canvas.create_text(200, 250, text=f"Timer: {time}s", fill="white", font=("Arial", 20))
-gameRunning = True
-levelTimer =1000
-level = 0
-level_text = canvas.create_text(50, 20, text=f"Level: {level}", fill="white", font=("Arial", 20) )
-
-obstacleSpeed = 10 
-
-keys_pressed = set()
-window.bind("<KeyPress>", key_press)
-window.bind("<KeyRelease>", key_release)
-
-
-
-spawnObstacle()
-checkCollision()
-updateScore()
-updateLevel()
-move_rocket()
 
 window.mainloop()
