@@ -2,16 +2,29 @@ from tkinter import Tk, Canvas, PhotoImage
 from random import randint, random
 
 
-def moveShape(Key):
+def move_rocket():
+    x1, y1, x2, y2 = canvas.bbox(rocket)
+    if "Left" in keys_pressed:
+        if x1 > 0:
+            canvas.move(rocket, -5, 0)
+    if "Right" in keys_pressed:
+        if x2 < 400:
+            canvas.move(rocket, 5, 0)  
+    if "Up" in keys_pressed:
+        if y1 > 0:
+            canvas.move(rocket, 0, -5) 
+    if "Down" in keys_pressed:
+        if y2 < 600:
+            canvas.move(rocket, 0, 5) 
     if gameRunning:
-        if Key.keysym == "Left":
-            canvas.move(rocket, -15, 0)
-        elif Key.keysym == "Right":
-            canvas.move(rocket, 15, 0)
-        elif Key.keysym == "Up":
-            canvas.move(rocket, 0, -15)
-        elif Key.keysym == "Down":
-         canvas.move(rocket, 0, 15)
+        window.after(20, move_rocket)
+
+def key_press(event):
+    keys_pressed.add(event.keysym)
+
+def key_release(event):
+    if event.keysym in keys_pressed:
+        keys_pressed.remove(event.keysym)
 
 def spawnObstacle():
     if gameRunning:
@@ -35,15 +48,7 @@ def moveObstacle(obstacle):
 
 def checkCollision():
     global gameRunning
-    x_center, y_center = canvas.coords(rocket)
-    
-    rocket_width = 50 
-    rocket_height = 50  
-    x1 = x_center - rocket_width / 2
-    y1 = y_center - rocket_height / 2
-    x2 = x_center + rocket_width / 2
-    y2 = y_center + rocket_height / 2
-    
+    x1, y1, x2, y2 = canvas.bbox(rocket)
     overlapping = canvas.find_overlapping(x1, y1, x2, y2)
     for item in overlapping:
         if item != rocket:
@@ -98,34 +103,33 @@ window.title=("Dodge Dash")
 canvas = Canvas(window, width=400, height=600, bg="black")
 canvas.pack()
 
-
+#images
 asteroid1= PhotoImage(file="asteroid1.png")
 asteroid2 = PhotoImage(file="asteroid2.png")
 alien = PhotoImage(file="alien.png")
 rocketImg = PhotoImage(file="rocket.png")
 rocket = canvas.create_image(200, 550, image=rocketImg, anchor="center") 
 
+#initialise
 time = 0
 score_text = canvas.create_text(200, 250, text=f"Timer: {time}s", fill="white", font=("Arial", 20))
-
 gameRunning = True
-
 levelTimer =1000
 level = 0
 level_text = canvas.create_text(50, 20, text=f"Level: {level}", fill="white", font=("Arial", 20) )
 
 obstacleSpeed = 10 
 
-window.bind("<Left>", moveShape)
-window.bind("<Right>", moveShape)
-window.bind("<Up>", moveShape)
-window.bind("<Down>", moveShape)
+keys_pressed = set()
+window.bind("<KeyPress>", key_press)
+window.bind("<KeyRelease>", key_release)
+
 
 
 spawnObstacle()
 checkCollision()
 updateScore()
 updateLevel()
-
+move_rocket()
 
 window.mainloop()
