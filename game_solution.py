@@ -5,13 +5,13 @@ from random import randint, random
 def moveShape(Key):
     if gameRunning:
         if Key.keysym == "Left":
-            canvas.move(shape, -15, 0)
+            canvas.move(rocket, -15, 0)
         elif Key.keysym == "Right":
-            canvas.move(shape, 15, 0)
+            canvas.move(rocket, 15, 0)
         elif Key.keysym == "Up":
-            canvas.move(shape, 0, -15)
+            canvas.move(rocket, 0, -15)
         elif Key.keysym == "Down":
-         canvas.move(shape, 0, 15)
+         canvas.move(rocket, 0, 15)
 
 def spawnObstacle():
     if gameRunning:
@@ -35,10 +35,18 @@ def moveObstacle(obstacle):
 
 def checkCollision():
     global gameRunning
-    shape_coords = canvas.coords(shape)
-    overlapping = canvas.find_overlapping(*shape_coords)
+    x_center, y_center = canvas.coords(rocket)
+    
+    rocket_width = 50 
+    rocket_height = 50  
+    x1 = x_center - rocket_width / 2
+    y1 = y_center - rocket_height / 2
+    x2 = x_center + rocket_width / 2
+    y2 = y_center + rocket_height / 2
+    
+    overlapping = canvas.find_overlapping(x1, y1, x2, y2)
     for item in overlapping:
-        if item != shape:
+        if item != rocket:
             canvas.create_text(200, 300, text="Game Over", fill="red", font=("Arial", 60))
             gameRunning = False
             return 
@@ -94,7 +102,8 @@ canvas.pack()
 asteroid1= PhotoImage(file="asteroid1.png")
 asteroid2 = PhotoImage(file="asteroid2.png")
 alien = PhotoImage(file="alien.png")
-shape = canvas.create_oval(180, 550, 220, 590, fill="light blue")
+rocketImg = PhotoImage(file="rocket.png")
+rocket = canvas.create_image(200, 550, image=rocketImg, anchor="center") 
 
 time = 0
 score_text = canvas.create_text(200, 250, text=f"Timer: {time}s", fill="white", font=("Arial", 20))
