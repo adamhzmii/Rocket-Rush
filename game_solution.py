@@ -1,4 +1,4 @@
-from tkinter import Tk, Canvas, PhotoImage, Button
+from tkinter import Tk, Canvas, PhotoImage, Button, Label, Entry
 from random import randint, random
 
 def startGame():
@@ -22,16 +22,25 @@ def initializeGame():
     levelTimer =1000
     level = 0
     level_text = canvas.create_text(60, 20, text=f"Level: {level}", fill="white", font=("Courier New", 20) )
-    obstacleSpeed = 10  
+    obstacleSpeed = 10 
 
-    window.bind("<KeyPress>", key_press)
-    window.bind("<KeyRelease>", key_release)
-
+    bindKeys()
     spawnObstacle()
     checkCollision()
     updateScore()
     updateLevel()
     move_rocket()
+
+def bindKeys():
+    window.bind(f"<KeyPress-{key_bindings['Left']}>", lambda e: keys_pressed.add("Left"))
+    window.bind(f"<KeyPress-{key_bindings['Right']}>", lambda e: keys_pressed.add("Right"))
+    window.bind(f"<KeyPress-{key_bindings['Up']}>", lambda e: keys_pressed.add("Up"))
+    window.bind(f"<KeyPress-{key_bindings['Down']}>", lambda e: keys_pressed.add("Down"))
+    window.bind(f"<KeyRelease-{key_bindings['Left']}>", lambda e: keys_pressed.discard("Left"))
+    window.bind(f"<KeyRelease-{key_bindings['Right']}>", lambda e: keys_pressed.discard("Right"))
+    window.bind(f"<KeyRelease-{key_bindings['Up']}>", lambda e: keys_pressed.discard("Up"))
+    window.bind(f"<KeyRelease-{key_bindings['Down']}>", lambda e: keys_pressed.discard("Down"))
+
 
 def move_rocket():
     x1, y1, x2, y2 = canvas.bbox(rocket)
@@ -49,6 +58,41 @@ def move_rocket():
             canvas.move(rocket, 0, 5) 
     if gameRunning:
         window.after(20, move_rocket)
+
+def showSettings():
+    def saveSettings():
+        key_bindings["Left"] = leftKey.get()
+        key_bindings["Right"] = rightKey.get()
+        key_bindings["Up"] = upKey.get()
+        key_bindings["Down"] = downKey.get()
+        settingsScreen.destroy()
+
+    settingsScreen = Tk()
+    settingsScreen.title("Customize Controls")
+    Label(settingsScreen, text="Customize Controls", font=("Arial", 16)).pack(pady=10)
+
+    Label(settingsScreen, text="Move Left:").pack()
+    leftKey = Entry(settingsScreen)
+    leftKey.insert(0, key_bindings["Left"])
+    leftKey.pack(pady=5)
+
+    Label(settingsScreen, text="Move Right:").pack()
+    rightKey = Entry(settingsScreen)
+    rightKey.insert(0, key_bindings["Right"])
+    rightKey.pack(pady=5)
+
+    Label(settingsScreen, text="Move Up:").pack()
+    upKey = Entry(settingsScreen)
+    upKey.insert(0, key_bindings["Up"])
+    upKey.pack(pady=5)
+
+    Label(settingsScreen, text="Move Down:").pack()
+    downKey = Entry(settingsScreen)
+    downKey.insert(0, key_bindings["Down"])
+    downKey.pack(pady=5)
+
+    Button(settingsScreen, text="Save", command=saveSettings).pack(pady=10)
+    settingsScreen.mainloop()
 
 def key_press(event):
     keys_pressed.add(event.keysym)
@@ -135,6 +179,9 @@ def displayScore():
 window = Tk()
 window.title("Rocket Rush")
 
+#Default key bindings
+key_bindings = {"Left": "a", "Right": "d", "Up": "w", "Down": "s"}
+
 #main game canvas
 canvas = Canvas(window, width=400, height=600, bg="black")
 backgroundImg = PhotoImage(file="spaceBackground.png")  
@@ -146,8 +193,9 @@ startScreen.create_image(0, 0, image=backgroundImg, anchor="nw", tags=("backgrou
 startScreen.create_text(200, 250, text="Rocket Rush", fill="white", font=("Impact", 40))
 startScreen.pack()
 startButton = Button(window, text="Start", font=("Impact",20), command=startGame)
-startButton.place(x=150, y=300)
 startScreen.create_window(200, 350, window=startButton)
+settingsButton = Button(window, text="Settings", font=("Impact", 20), command=showSettings)
+startScreen.create_window(200, 400, window=settingsButton)
 
 #images
 asteroid1= PhotoImage(file="asteroid1.png")
