@@ -9,16 +9,19 @@ def startGame():
 
 def initializeGame():
     global rocket, score_text, level_text, keys_pressed, time, gameRunning, levelTimer, level, obstacleSpeed 
+    canvas.delete("all")
+
+    canvas.create_image(0, 0, image=backgroundImg, anchor="nw", tags=("background"))
     rocket = canvas.create_image(200, 550, image=rocketImg, anchor="center")
     
     #initialise game variable
     keys_pressed = set()
     time = 0
-    score_text = canvas.create_text(200, 250, text=f"Timer: {time}s", fill="white", font=("Arial", 20))
+    score_text = canvas.create_text(200, 250, text=f"Timer: {time}s", fill="white", font=("Courier New", 20), tags="timer")
     gameRunning = True
     levelTimer =1000
     level = 0
-    level_text = canvas.create_text(50, 20, text=f"Level: {level}", fill="white", font=("Arial", 20) )
+    level_text = canvas.create_text(60, 20, text=f"Level: {level}", fill="white", font=("Courier New", 20) )
     obstacleSpeed = 10  
 
     window.bind("<KeyPress>", key_press)
@@ -79,12 +82,17 @@ def checkCollision():
     x1, y1, x2, y2 = canvas.bbox(rocket)
     overlapping = canvas.find_overlapping(x1, y1, x2, y2)
     for item in overlapping:
-        if item != rocket and "background" not in canvas.gettags(item):
-            canvas.create_text(200, 300, text="Game Over", fill="red", font=("Arial", 60))
+        if item != rocket and "background" not in canvas.gettags(item) and "timer" not in canvas.gettags(item):
+            canvas.create_text(200, 300, text="Game Over", fill="red", font=("Impact", 80))
             gameRunning = False
+            restartButton()
             return 
     if gameRunning:
         window.after(50, checkCollision)
+
+def restartButton():
+    restartButton = Button(window, text="Restart", font=("Courier New",20), command=initializeGame)
+    canvas.create_window(200, 385, window=restartButton)
 
 def updateScore():
     global time
@@ -119,10 +127,9 @@ def updateLevel():
             return
         window.after(10000, updateLevel)
 
-
 def displayScore():
     global time
-    canvas.create_text(200, 350, text=f"Total Time: {time}s", fill="red", font=("Arial",30))
+    canvas.create_text(200, 350, text=f"Total Time: {time}s", fill="red", font=("Courier New",30))
     canvas.itemconfig(score_text, text=f"")
 
 window = Tk()
@@ -135,9 +142,10 @@ canvas.create_image(0, 0, image=backgroundImg, anchor="nw", tags=("background",)
 
 #start screen canvas
 startScreen = Canvas(window, width=400, height=600, bg="black")
+startScreen.create_image(0, 0, image=backgroundImg, anchor="nw", tags=("background",))
+startScreen.create_text(200, 250, text="Rocket Rush", fill="white", font=("Impact", 40))
 startScreen.pack()
-startScreen.create_text(200, 250, text="Rocket Rush", fill="white", font=("Arial", 40))
-startButton = Button(window, text="Start", font=("Arial",20), command=startGame)
+startButton = Button(window, text="Start", font=("Impact",20), command=startGame)
 startButton.place(x=150, y=300)
 startScreen.create_window(200, 350, window=startButton)
 
