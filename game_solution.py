@@ -6,7 +6,6 @@ def startGame():
     startScreen.destroy()
     initializeGame()
     
-
 def initializeGame():
     global rocket, timerText, level_text, keys_pressed, time, gameRunning, gamePaused, levelTimer, level, obstacleSpeed, restart
     canvas.delete("all")
@@ -22,7 +21,7 @@ def initializeGame():
     gamePaused = False
     levelTimer =1000
     level = 1
-    level_text = canvas.create_text(60, 20, text=f"Level: {level}", fill="white", font=("Courier New", 20) )
+    level_text = canvas.create_text(60, 25, text=f"Level: {level}", fill="white", font=("Impact", 35) )
     obstacleSpeed = 10 
     restart=False
     bindKeys()
@@ -79,6 +78,10 @@ def pauseMenu():
     canvas.create_window(200, 350, window=resumeButton, tags="pause_menu")
     canvas.create_window(200, 400, window=restartButton, tags="pause_menu")
     canvas.create_window(200, 450, window=exitButton, tags="pause_menu")
+
+def exitButton():
+    exitButton = Button(window, text="Exit", font=("Courier New", 15), command=window.destroy)
+    canvas.create_window(200, 490, window=exitButton, tags="pause_menu")
 
 def move_rocket():
     if gameRunning and not gamePaused:
@@ -165,16 +168,17 @@ def checkCollision():
         overlapping = canvas.find_overlapping(x1, y1, x2, y2)
         for item in overlapping:
             if item != rocket and "background" not in canvas.gettags(item) and "timer" not in canvas.gettags(item):
-                canvas.create_text(200, 300, text="Game Over", fill="red", font=("Impact", 80))
+                canvas.create_text(200, 190, text="Game Over", fill="red", font=("Impact", 80))
                 gameRunning = False
                 restartButton()
+                exitButton()
                 return 
     if gameRunning:
         window.after(50, checkCollision)
 
 def restartButton():
     restartButton = Button(window, text="Restart", font=("Courier New",20), command=initializeGame)
-    canvas.create_window(200, 385, window=restartButton)
+    canvas.create_window(200, 450, window=restartButton)
 
 def updateTimer():
     global time
@@ -183,7 +187,7 @@ def updateTimer():
         canvas.itemconfig(timerText, text=f"Timer: {time}s")
         window.after(1000, updateTimer)
     elif not gameRunning:
-        displayScore()
+        displayTime()
 
 def updateLevel():
     global level, obstacleSpeed, levelTimer, time
@@ -235,11 +239,39 @@ def updateLevel():
             levelTimer = 285
         window.after(1000, updateLevel)
 
-def displayScore():
+def displayTime():
     global time
-    canvas.create_text(200, 350, text=f"Total Time: {time}s", fill="red", font=("Courier New",30))
+    saveScore(time)
+    leaderboard = getLeaderboard()
+    canvas.create_text(200, 240, text=f"Total Time: {time}s", fill="red", font=("Courier New",30))
     canvas.itemconfig(timerText, text=f"")
+    canvas.create_text(200, 270, text="Leaderboard", fill="white", font=("Courier New", 20))
+    y_position = 300
+    for idx, score in enumerate(leaderboard):
+        canvas.create_text(200, y_position, text=f"{idx + 1}. {score}s", fill="white", font=("Courier New", 18))
+        y_position += 30
 
+def saveScore(score):
+    with open("leaderboard.txt", "a")as file:
+        file.write(F"{score}\n")
+
+def getLeaderboard():
+    try:
+        with open("leaderboard.txt", "r") as file:
+            scores = [int(line.strip()) for line in file]
+        scores.sort(reverse=True)
+        return scores[:5]  
+    except FileNotFoundError:
+        return [] 
+
+def displayLeaderboard():
+    leaderboard = getLeaderboard()
+    startScreen.create_text(200, 270, text="Leaderboard", fill="white", font=("Courier New", 20))
+    y_position = 300
+    for idx, score in enumerate(leaderboard):
+        startScreen.create_text(200, y_position, text=f"{idx + 1}. {score}s", fill="white", font=("Courier New", 18))
+        y_position += 30
+    
 window = Tk()
 window.title("Rocket Rush")
 
