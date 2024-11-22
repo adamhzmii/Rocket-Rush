@@ -8,7 +8,7 @@ def startGame():
     
 
 def initializeGame():
-    global rocket, timerText, level_text, keys_pressed, time, gameRunning, gamePaused, levelTimer, level, obstacleSpeed
+    global rocket, timerText, level_text, keys_pressed, time, gameRunning, gamePaused, levelTimer, level, obstacleSpeed, restart
     canvas.delete("all")
 
     canvas.create_image(0, 0, image=backgroundImg, anchor="nw", tags=("background"))
@@ -24,6 +24,7 @@ def initializeGame():
     level = 1
     level_text = canvas.create_text(60, 20, text=f"Level: {level}", fill="white", font=("Courier New", 20) )
     obstacleSpeed = 10 
+    restart=False
     bindKeys()
     spawnObstacle()
     checkCollision()
@@ -32,7 +33,9 @@ def initializeGame():
     move_rocket()
 
 def ResumeGame():
+    global restart
     if gameRunning:
+        restart = False
         spawnObstacle()
         checkCollision()
         updateTimer()
@@ -50,13 +53,32 @@ def bindKeys():
     window.bind(f"<KeyRelease-{key_bindings['Down']}>", lambda e: keys_pressed.discard("Down"))
 
 def togglePause(event=None):
-    global gamePaused, pauseText
+    global gamePaused, pauseText, restart
     gamePaused = not gamePaused
     if gamePaused:
         pauseText = canvas.create_text(200,300, text="Paused", fill="white", font=("Impact", 40), tags="pause")
+        pauseMenu()
     else:
         canvas.delete("pause")
+        canvas.delete("pause_menu")
         ResumeGame()
+        
+def restartFunc():
+    global restart, time, level, levelTimer, obstacleSpeed
+    restart = True
+    time = 0
+    level = 1
+    levelTimer = 1000
+    obstacleSpeed = 10
+    togglePause()
+
+def pauseMenu():
+    resumeButton = Button(window, text="Resume", font=("Courier New", 15), command=togglePause)
+    restartButton = Button(window, text="Restart", font=("Courier New", 15), command=restartFunc)
+    exitButton = Button(window, text="Exit", font=("Courier New", 15), command=window.destroy)
+    canvas.create_window(200, 350, window=resumeButton, tags="pause_menu")
+    canvas.create_window(200, 400, window=restartButton, tags="pause_menu")
+    canvas.create_window(200, 450, window=exitButton, tags="pause_menu")
 
 def move_rocket():
     if gameRunning and not gamePaused:
