@@ -122,7 +122,7 @@ def exitButton():
     exitButton = Button(window, text="Exit", font=("Courier New", 15), command=window.destroy)
     canvas.create_window(200, 490, window=exitButton, tags="pause_menu")
 
-#function to move the rocket 
+#function to move the rocket a
 def move_rocket():
     if gameRunning and not gamePaused:
         x1, y1, x2, y2 = canvas.bbox(rocket)
