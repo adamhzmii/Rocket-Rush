@@ -74,13 +74,11 @@ class Races:#(s)
         results_lines = results_string.strip().split("\n")
         drivers_lines = drivers_string.strip().split("\n")
 
-        #get driver's info
         driver_info = {}
         for driver in drivers_lines:
             driver_id, driver_name, team_name = map(str.strip, driver.split(","))
             driver_info[int(driver_id)] = driver_name
 
-        #filter results for the specified race
         race_results = [line for line in results_lines if int(line.split(",")[0]) == race_number]
 
         if not race_results:
@@ -98,7 +96,6 @@ class Races:#(s)
             lap_times_str = result[start:end]  
             lap_times = []
 
-            #parse driver's lap detail
             for lap in lap_times_str.split(","):
                 lap = lap.strip()
                 if lap in ["crashed", "retired"]:
@@ -106,7 +103,6 @@ class Races:#(s)
                 else:
                     lap_times.append(float(lap))
 
-            #chcek if driver have crashed/retired
             if "crashed" in lap_times or "retired" in lap_times:
                 crash_retire_lap = lap_times.index("crashed") if "crashed" in lap_times else lap_times.index("retired")
                 total_time = sum(lap_times[:crash_retire_lap]) 
@@ -119,7 +115,6 @@ class Races:#(s)
 
         retired.sort(key=lambda x: (x[1], x[2], driver_info[x[0]]))
 
-        # Combine results and assign points
         results = []
         points = [25, 18, 15, 12, 10, 8, 6, 4, 2, 1]  
         for i, (driver_id, total_time) in enumerate(completed):
@@ -128,7 +123,6 @@ class Races:#(s)
             place = f"{i + 1}{self.ordinal_suffix(i + 1)}"
             results.append(f"{place} {driver_name} {point}pts")
 
-        # Add retired drivers with 0 points
         for i, (driver_id, crash_retire_lap, total_time) in enumerate(retired, start=len(completed) + 1):
             driver_name = driver_info[driver_id]
             place = f"{i}{self.ordinal_suffix(i)}"
@@ -164,20 +158,16 @@ class Races:#(s)
         results_lines = results_string.strip().split("\n")
         drivers_lines = drivers_string.strip().split("\n")
 
-        # Parse driver information into a dictionary
         driver_info = {}
         for driver in drivers_lines:
             driver_id, driver_name, team_name = map(str.strip, driver.split(","))
             driver_info[int(driver_id)] = (driver_name, team_name)
 
-        # Filter results for the specified race
         race_results = [line for line in results_lines if int(line.split(",")[0]) == race_number]
 
-        # If no results are found for the race, return the appropriate message
         if not race_results:
             return f"No Results Available for Race {race_number}"
 
-        # Look for the specified driver in the race results
         driver_result = None
         for result in race_results:
             parts = result.split(",")
@@ -186,11 +176,9 @@ class Races:#(s)
                 driver_result = result
                 break
 
-        # If no results are found for the driver in the race, return the appropriate message
         if not driver_result:
             return f"No Results Available for Driver {driver_number}, Race {race_number}"
 
-        # Parse the driver's lap times or status
         start = driver_result.find('[') + 1
         end = driver_result.find(']')
         lap_times_str = driver_result[start:end]
@@ -203,14 +191,11 @@ class Races:#(s)
             else:
                 lap_times.append(float(lap))
 
-        # Calculate total time in seconds
         total_time = sum(lap_times)
 
-        # Convert total time to minutes and seconds
         minutes = int(total_time // 60)
         seconds = int(total_time % 60)
 
-        # Format the output
         return (f"Results for Driver {driver_number}, Race {race_number}: "
                 f"{driver_info[driver_number][0]}, {driver_info[driver_number][1]}, "
                 f"{minutes}mins {seconds}secs")
@@ -238,19 +223,14 @@ class Races:#(s)
         # Your code here
         results_lines = results_string.strip().split("\n")
 
-        # Initialize variables to calculate total time and count
         total_time = 0
         lap_count = 0
 
-        # Filter results for the specified race or all races
         if race_number == 0:
-            # Calculate across all races
             race_results = [line for line in results_lines if int(line.split(",")[1].strip()) == driver_number]
         else:
-            # Calculate for a specific race
             race_results = [line for line in results_lines if int(line.split(",")[0].strip()) == race_number and int(line.split(",")[1].strip()) == driver_number]
 
-        # Process lap times
         for result in race_results:
             start = result.find('[') + 1
             end = result.find(']')
@@ -262,20 +242,16 @@ class Races:#(s)
                 if lap in ["crashed", "retired"]:
                     return "No Average Lap Time Available"
                 else:
-                    lap_times.append(float(lap))  # Convert valid lap times to float
+                    lap_times.append(float(lap))  
 
-            # Add valid lap times to total
             total_time += sum(lap_times)
             lap_count += len(lap_times)
 
-        # Check if no valid lap times are available
         if lap_count == 0:
             return "No Average Lap Time Available"
 
-        # Calculate average lap time
         average_time = total_time / lap_count
 
-        # Return result rounded to 2 decimal places
         return f"{average_time:.2f}"
 
 
@@ -298,34 +274,28 @@ class Races:#(s)
         results_lines = results_string.strip().split("\n")
         drivers_lines = drivers_string.strip().split("\n")
 
-        # Parse driver information into a dictionary
         driver_info = {}
         for driver in drivers_lines:
             driver_id, driver_name, team_name = map(str.strip, driver.split(","))
             driver_info[int(driver_id)] = (driver_name, team_name)
 
-        # Initialize a dictionary to store total points and finishes
         driver_points = {driver_id: {"points": 0, "finishes": [0] * 100} for driver_id in driver_info}
 
-        # Define points distribution for top 10 finishes
         points_distribution = [25, 18, 15, 12, 10, 8, 6, 4, 2, 1]
 
-        # Process each race
         race_number = 1
         while True:
             race_results = [line for line in results_lines if int(line.split(",")[0]) == race_number]
             if not race_results:
-                break  # No more races
+                break  
             race_number += 1
 
-            # Parse results for the race
             completed = []
             retired = []
             for result in race_results:
                 parts = result.split(",")
                 driver_id = int(parts[1].strip())
 
-                # Extract lap times
                 start = result.find('[') + 1
                 end = result.find(']')
                 lap_times_str = result[start:end]
@@ -342,30 +312,25 @@ class Races:#(s)
                     total_time = sum(lap_times)
                     completed.append((driver_id, total_time))
 
-            # Sort completed drivers by total time (ascending)
             completed.sort(key=lambda x: x[1])
 
-            # Assign points to completed drivers
             for i, (driver_id, _) in enumerate(completed):
                 points = points_distribution[i] if i < len(points_distribution) else 0
                 driver_points[driver_id]["points"] += points
                 driver_points[driver_id]["finishes"][i] += 1
 
-            # Assign 0 points to retired/crashed drivers
             for driver_id in retired:
-                driver_points[driver_id]["finishes"][-1] += 1  # Count as last place
+                driver_points[driver_id]["finishes"][-1] += 1 
 
-        # Sort drivers by total points, finishes, and name
         sorted_drivers = sorted(
             driver_points.items(),
             key=lambda x: (
-                -x[1]["points"],  # Total points (descending)
-                x[1]["finishes"],  # Position finishes (ascending per position)
-                driver_info[x[0]][0]  # Alphabetical by name
+                -x[1]["points"],  
+                x[1]["finishes"],  
+                driver_info[x[0]][0]  
             )
         )
 
-        # Format the output
         results = []
         for rank, (driver_id, data) in enumerate(sorted_drivers, start=1):
             driver_name, team_name = driver_info[driver_id]
